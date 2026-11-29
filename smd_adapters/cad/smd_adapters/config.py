@@ -44,6 +44,21 @@ class Config:
         return self.board_thickness / 2
 
     @property
+    def bottom_x(self) -> float:
+        """Slot half-width at the lip openings."""
+        return self.clip[0] / 2 - self.lock_height * self.taper
+
+    @property
+    def wide_x(self) -> float:
+        """Slot half-width at the widest mid-plane."""
+        return self.clip[0] / 2 + self.board_half * self.taper
+
+    @property
+    def top_x(self) -> float:
+        """Slot half-width at the ceiling (bridge underside)."""
+        return self.clip[0] / 2 - self.contact_height * self.taper
+
+    @property
     def top_z(self) -> float:
         """Cavity ceiling, which is also the underside of the bridge."""
         return self.board_half + self.contact_height

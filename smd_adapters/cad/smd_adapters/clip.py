@@ -64,19 +64,14 @@ class Clip:
         object.__setattr__(self, "body_features", tuple(body))
 
     def cavity(self) -> Polyline:
-        """Inner contour of the slot, as an *open* polyline.
-
-        The bottom edge is intentionally missing: the outward offset closes
-        both ends, which is what turns them into the lip lead-ins.
-        """
+        """Inner contour of the slot, as an *open* polyline."""
         cfg = self.cfg
-        half = cfg.clip[0] / 2
         # Right half bottom to top, then its mirror top to bottom: the contour
         # is counter-clockwise, so the material (the offset) is on its right.
         side = [
-            (half - cfg.lock_height * cfg.taper, cfg.bottom_z),
-            (half + cfg.board_half * cfg.taper, 0.0),
-            (half - cfg.contact_height * cfg.taper, cfg.top_z),
+            (cfg.bottom_x, cfg.bottom_z),
+            (cfg.wide_x, 0.0),
+            (cfg.top_x, cfg.top_z),
         ]
         return Polyline(*(side + [(-x, z) for x, z in reversed(side)]))
 
@@ -87,6 +82,10 @@ class Clip:
         counter-clockwise).  The offset of an open wire is closed at both
         ends, so the result is one closed loop: inner contour, end caps and
         outer contour.
+
+        Side selection in ``offset_2d`` raises IndexError for steep walls
+        (``angle`` above ~84) until build123d ``3e5a80be`` (fixes #1091) is
+        released, so extreme angles are not supported for now.
         """
         return offset(
             self.cavity().edges(),

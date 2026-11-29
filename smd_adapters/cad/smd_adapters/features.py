@@ -8,11 +8,12 @@ opening and the configured features (feet, seats, ...) are applied after it.
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from build123d import Part, Pos, Rectangle, Sketch, extrude, offset
+from build123d import *
 
 if TYPE_CHECKING:
     from .config import Config
@@ -47,7 +48,7 @@ def contacts(cfg: Config, width: float, amount: float) -> Part:
         raise ValueError(f"{width:.2f} mm contacts do not fit in a {cfg.band_y:.2f} mm band")
 
     # Full cavity width at the bridge underside (the profile's top edge).
-    strip_x = cfg.clip[0] - 2 * cfg.contact_height * cfg.taper
+    strip_x = 2 * cfg.top_x
     center_y = cfg.chip[1] / 2 + width / 2
 
     return extrude(
@@ -105,16 +106,31 @@ class Seats(BodyFeature):
 
 
 @dataclass(frozen=True, slots=True)
-class Handle(ProfileFeature):
-    """Wing on top of the bridge that makes spreading the clip easier.
+class LipBridge(ProfileFeature):
+    """Handle that leaves the lip horizontally and rises to the top face.
 
-    The plate lies on the top face of the bridge and sticks out on both
-    sides by ``margin``; ``width`` overrides the computed total width.
+    The bar starts at the outer end of the 45 degree lip lead-in, so the
+    snap-on surface stays exposed, and the pillar goes up to
+    ``top_z + thickness``.  In print orientation the pillar stands on the bed
+    and the bar becomes a bridge between it and the lip, so it needs no
+    supports.  Pulling the pillar outward pulls the lip at its softest point.
     """
 
-    margin: float = 10.0
+    reach: float = 6.0
+    thickness: float = 2.0
 
     def apply(self, cfg: Config, profile: Sketch) -> Sketch:
-        width = cfg.clip[0] + 2 * self.margin
-        plate = Pos(0, cfg.top_z + cfg.thickness / 2) * Rectangle(width, cfg.thickness)
-        return Sketch(profile + plate)
+        angle = math.radians(cfg.angle)
+        # Outer end of the lip lead-in and the lowest point of the clip.
+        x_in = cfg.bottom_x + cfg.thickness * math.cos(angle)
+        z_min = cfg.bottom_z - cfg.thickness * math.sin(angle)
+        x_out = x_in + self.reach
+
+        bar = Pos(x_in, z_min) * Rectangle(self.reach, self.thickness, align=(Align.MIN, Align.MIN))
+        pillar = Pos(x_out - self.thickness, z_min) * Rectangle(
+            self.thickness,
+            cfg.top_z + cfg.thickness - z_min,
+            align=(Align.MIN, Align.MIN),
+        )
+        grip = bar + pillar
+        return Sketch(profile + grip + mirror(grip, about=Plane.YZ))
