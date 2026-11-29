@@ -13,9 +13,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from build123d import *
-from ocp_vscode import show
 
-from config import Config, Footprint, Sop, Sot23
+from .config import Config, Footprint
 
 
 @dataclass(frozen=True, slots=True, init=False)
