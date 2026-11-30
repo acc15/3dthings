@@ -3,7 +3,6 @@ name = "3dthings"
 version = "0.0.0"
 description = "3D models: OpenSCAD and build123d"
 requires-python = ">=3.14,<3.15"
-dependencies = []
 
 [dependency-groups]
 dev = [
