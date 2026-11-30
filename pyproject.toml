@@ -7,6 +7,7 @@ requires-python = ">=3.14,<3.15"
 [dependency-groups]
 dev = [
     "ipykernel",
+    "ipywidgets>=8.1.9",
     "ocp-vscode",
     "ruff",
     "ty",
@@ -17,6 +18,12 @@ package = false
 
 [tool.uv.workspace]
 members = ["smd_adapters/cad"]
+
+[tool.ty.environment]
+# `smd_adapters/` is also the project directory name, so from the workspace
+# root Python resolves it as an empty namespace package instead of the real
+# package in `smd_adapters/cad/smd_adapters`.
+extra-paths = ["smd_adapters/cad"]
 
 [tool.ruff]
 line-length = 100
