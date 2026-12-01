@@ -123,42 +123,38 @@ class LipBridge(ProfileFeature):
     """
 
     reach: float = 5.0
-    pillar_angle: float = 45.0
+    pillar_angle: float = 0.0
     thickness: float | None = None
 
     def apply(self, cfg: Config, profile: Sketch) -> Sketch:
-        if not 0 <= self.pillar_angle < 90:
-            raise ValueError("pillar_angle must be between 0 <= pillar_angle < 90 degrees")
+        if not -90 < self.pillar_angle < 90:
+            raise ValueError("pillar_angle must be between -90 and 90 degrees")
 
         angle = math.radians(cfg.angle)
+        tilt = math.radians(self.pillar_angle)
+
         # Outer end of the lip lead-in and the lowest point of the clip.
         x_in = cfg.bottom_x + cfg.thickness * math.cos(angle)
         z_min = cfg.bottom_z - cfg.thickness * math.sin(angle)
         x_out = x_in + self.reach
-        z_top = cfg.top_z + cfg.thickness
+        z_max = cfg.top_z + cfg.thickness
+        x_top = x_out + (z_max - z_min) * math.tan(tilt)
 
         thickness = self.thickness if self.thickness is not None else cfg.thickness
 
-        bar = Pos(x_in, z_min) * Rectangle(self.reach, thickness, align=(Align.MIN, Align.MIN))
+        # One polygon: bar outer edge, pillar outer face, flat top, pillar
+        # inner face, inner miter, bar inner edge.
+        # The loop is CCW by construction: bottom outer edge, up the outer
+        # pillar face, flat top, down the inner face, inner miter, bar top.
+        pillar = Polygon(            
+            (x_in, z_min),
+            (x_out, z_min),
+            (x_top, z_max),
+            (x_top - thickness / math.cos(tilt), z_max),
+            (x_out - thickness * math.tan(math.pi / 4 - tilt / 2), z_min + thickness),
+            (x_in, z_min + thickness), 
+            align=None)
+        if not pillar.is_valid:
+            raise ValueError(f"LipBridge self-intersects at pillar_angle={self.pillar_angle}")
 
-        # Shortest pillar that still crosses the top face after tilting.
-        tilt = math.radians(self.pillar_angle)
-        length = (z_top - z_min) / math.cos(tilt)
-        # Pivot on the bottom corner the pillar leans towards, so tilting never
-        # pushes the body below the lowest point of the clip.
-        pivot = Pos(x_out, z_min)
-        align = (Align.MAX, Align.MIN)
-
-        pillar = pivot * Rot(0, 0, -self.pillar_angle) * Rectangle(thickness, length, align=align)
-        # Trim the tilted top edge flush with the top face.  The profile is a
-        # sketch in XY, so a plane with a +Y normal cuts it horizontally.
-        pillar = Sketch(
-            split(
-                pillar.face(),
-                bisect_by=Plane(origin=(0, z_top, 0), x_dir=(1, 0, 0), z_dir=(0, 1, 0)),
-                keep=Keep.BOTTOM,
-            )
-        )
-
-        grip = bar + pillar
-        return Sketch(profile + grip + mirror(grip, about=Plane.YZ))
+        return Sketch(profile + pillar + mirror(pillar, about=Plane.YZ))
