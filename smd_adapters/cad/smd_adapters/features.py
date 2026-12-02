@@ -122,7 +122,7 @@ class LipBridge(ProfileFeature):
     flat and horizontal.
     """
 
-    reach: float = 5.0
+    reach: float = 8.0
     pillar_angle: float = 0.0
     thickness: float | None = None
 
