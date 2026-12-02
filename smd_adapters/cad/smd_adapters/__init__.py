@@ -1,6 +1,6 @@
 """SMD -> DIP adapter models, built with build123d."""
 
-from .clip import Clip, printable
+from .clip import Clip, pin_header, printable
 from .config import Config
 from .features import (
     BodyFeature,
@@ -26,5 +26,6 @@ __all__ = [
     "Seats",
     "Sop",
     "Sot23",
-    "printable",
+    "pin_header",
+    "printable"
 ]

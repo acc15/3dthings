@@ -13,6 +13,7 @@ belong to: ``ProfileFeature`` before the extrusion, ``BodyFeature`` after the
 chip window is cut out.
 """
 
+import copy
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,6 +22,50 @@ from build123d import *
 from .config import Config
 from .features import BodyFeature, ProfileFeature
 from .footprints import Footprint
+
+
+def pin_isolator(x_count: int, y_count: int, pitch: float = 2.54, chamfer = 0.4):
+
+    points: list[Vector] = []
+    def edge(pos, dir, count):
+        """Contacts along one edge.
+
+        Walks ``count`` pitches from ``origin`` along ``direction``.  Every
+        pin contributes a flat run from ``chamfer`` to ``pitch - chamfer``;
+        the gap to the next pin is a diagonal back to the edge, offset
+        ``chamfer`` inward.  The last pin has no diagonal.
+        """
+        pos, dir, normal = Vector(pos), Vector(dir), Vector(-dir.Y, dir.X)  # inward, 90° CCW
+        for i in range(count):
+            points.append(pos + dir * (i * pitch + chamfer))
+            points.append(pos + dir * ((i + 1) * pitch - chamfer))
+            if i < count - 1:
+                points.append(pos + dir * ((i + 1) * pitch) + normal * chamfer)
+
+    x_dim = x_count * pitch
+    y_dim = y_count * pitch
+
+    edge((0, 0), (1, 0), x_count)  # bottom, left to right
+    edge((x_dim, 0), (0, 1), y_count)  # right, bottom to top
+    edge((x_dim, y_dim), (-1, 0), x_count)  # top, right to left
+    edge((0, y_dim), (0, -1), y_count)  # left, top to bottom
+
+    return Polygon(points)
+
+def pin_header(x_count: int, y_count: int, pitch: float = 2.54):
+    pin_heights = [6.0, 2.5, 3.0]
+    pin_width = 0.64
+
+    isolator = extrude(pin_isolator(x_count, y_count, pitch), pin_heights[1]) 
+    isolator.color = Color("black")
+
+    pin = Pos(pitch/2,pitch/2,sum(pin_heights[1:])) * Box(pin_width, pin_width, sum(pin_heights), 
+        align=(Align.CENTER, Align.CENTER, Align.MAX))
+    pin.color = Color("gold")
+
+    pins = ( loc * copy.copy(pin) for loc in GridLocations(pitch, pitch, x_count, y_count, (Align.MIN, Align.MIN)) )
+    
+    return Pos(0,0,-pin_heights[1]) * Compound(label = "pin_header", children=[isolator, *pins])
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -124,10 +169,27 @@ class Clip:
             part = feature.apply(self.cfg, part)
         return part
 
-    def pcb(self) -> Part:
+    def pcb(self) -> Compound:
         """Preview-only adapter PCB; not part of the printed clip."""
         cfg = self.cfg
-        return Box(cfg.board[0], cfg.board[1], cfg.board_thickness)
+        box = Box(cfg.board[0], cfg.board[1], cfg.board_thickness)
+
+        x_count = int(cfg.board[0] // cfg.dip_pitch)
+        y_spacing = cfg.board[1] - cfg.dip_pitch
+
+        hole_locs = GridLocations(cfg.dip_pitch, cfg.board[1] - cfg.dip_pitch, x_count, 2) 
+        holes = [ loc * Hole(radius = 0.5, depth = cfg.board_thickness) for loc in hole_locs ]
+
+        pcb = box - holes
+        pcb.color = Color("green")
+
+        hdr = Pos(
+            -(x_count * cfg.dip_pitch / 2),
+            -cfg.dip_pitch / 2, 
+            -cfg.board_thickness / 2) * pin_header(x_count, 1, cfg.dip_pitch)
+
+        hdrs = ( loc * copy.copy(hdr) for loc in GridLocations(1, y_spacing, 1, 2) )
+        return Compound(label = "pcb", children=[pcb, *hdrs])
 
 
 def printable(part: Part) -> Part:
