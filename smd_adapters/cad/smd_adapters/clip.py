@@ -12,7 +12,7 @@ Optional features go through ``features=`` and are applied to the stage they
 belong to: ``ProfileFeature`` before the extrusion, ``BodyFeature`` after the
 chip window is cut out.
 """
-
+import dataclasses
 from dataclasses import dataclass
 from typing import Any
 
@@ -95,11 +95,21 @@ class Clip:
 
     def __init__(
         self,
-        footprint: Footprint,
+        footprint: Footprint | None = None,
         cfg: Config | None = None,
         **overrides: Any,
     ) -> None:
-        cfg = footprint.build(cfg, **overrides)
+
+        cfg = cfg if cfg is not None else Config()
+        if overrides:
+            cfg = dataclasses.replace(cfg, **overrides)
+        if footprint is not None:
+            cfg = footprint.resolve(cfg)
+            if overrides:
+                rest = {key: value for key, value in overrides.items() if key != "features"}
+                if rest:
+                    cfg = dataclasses.replace(cfg, **rest)
+
         profile: list[ProfileFeature] = []
         body: list[BodyFeature] = []
         for feature in cfg.features:
@@ -109,6 +119,7 @@ class Clip:
                 body.append(feature)
             else:
                 raise TypeError(f"{type(feature).__name__} is not a clip feature")
+        
         object.__setattr__(self, "cfg", cfg)
         object.__setattr__(self, "profile_features", tuple(profile))
         object.__setattr__(self, "body_features", tuple(body))

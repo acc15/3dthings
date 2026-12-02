@@ -79,3 +79,7 @@ class Config:
             x_dir=(1, 0, 0),
             z_dir=(0, 0, -1),
         )
+
+    def export_name(self, suffix = ".step") -> str:
+        from .features import Window
+        return f"{self.name}_{"_".join(f.__class__.__name__.lower() for f in self.features if not isinstance(f, Window))}{suffix}"

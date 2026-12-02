@@ -59,7 +59,7 @@ def contacts(cfg: Config, width: float, amount: float) -> Part:
 
 
 @dataclass(frozen=True, slots=True)
-class ChipWindow(BodyFeature):
+class Window(BodyFeature):
     """Cut through the bridge that the chip body sits in.
 
     ``inset`` shrinks the opening on every side, which packages without
@@ -106,7 +106,7 @@ class Seats(BodyFeature):
 
 
 @dataclass(frozen=True, slots=True)
-class LipBridge(ProfileFeature):
+class Grip(ProfileFeature):
     """Handle that leaves the lip horizontally and rises to the top face.
 
     The bar starts at the outer end of the 45 degree lip lead-in, so the

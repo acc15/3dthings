@@ -1,50 +1,23 @@
 """Package footprints resolving SMD packages into a clip config."""
 
-from __future__ import annotations
-
 import dataclasses
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
 
 from .config import Config
-from .features import ChipWindow, Feature
+from .features import Feature, Window
 
 
 class Footprint(ABC):
     @abstractmethod
     def resolve(self, cfg: Config) -> Config: ...
 
-    def build(self, cfg: Config | None = None, **overrides: Any) -> Config:
-        """Resolve this footprint against a config plus explicit overrides.
-
-        Overrides are applied on both sides of ``resolve``: before, so inputs
-        such as ``dip_pitch``, ``clip`` and ``board`` affect the derived
-        dimensions, and after, so explicit values always win even if the
-        footprint sets the same field unconditionally.
-
-        ``features`` is the exception: it is applied before ``resolve`` so the
-        footprint sees it, and the second pass leaves the resolved list alone
-        so footprint defaults (such as ``ChipWindow``) are not dropped.
-        """
-        cfg = cfg if cfg is not None else Config()
-        if overrides:
-            cfg = dataclasses.replace(cfg, **overrides)
-        cfg = self.resolve(cfg)
-        if overrides:
-            rest = {key: value for key, value in overrides.items() if key != "features"}
-            if rest:
-                cfg = dataclasses.replace(cfg, **rest)
-        return cfg
-
     @staticmethod
-    def with_default_window(features: Sequence[Feature], default: ChipWindow) -> list[Feature]:
+    def with_default_window(features: Sequence[Feature]) -> Sequence[Feature]:
         """Prepend ``default`` unless the config already names a window."""
-        if any(isinstance(feature, ChipWindow) for feature in features):
-            return list(features)
-        return [default, *features]
+        return features if any(isinstance(feature, Window) for feature in features) else [Window(), *features] 
 
     @staticmethod
     def compute_clip_board(
@@ -77,7 +50,7 @@ class Sot23(Footprint):
             cfg,
             name=cfg.name or "sot23",
             chip=self.compute_chip(cfg, (3.0, 1.7)),
-            features=self.with_default_window(cfg.features, ChipWindow()),
+            features=self.with_default_window(cfg.features),
             **self.compute_clip_board(cfg, (3 * cfg.dip_pitch, 2 * cfg.dip_pitch)),
         )
 
@@ -94,7 +67,7 @@ class Sop(Footprint):
         self,
         pins: int,
         pitch=1.27,
-        lead_span=5.1,
+        lead_span=5,
         board_pitches: int | None = None,
         body_len: int | None = None,
     ):
@@ -118,7 +91,7 @@ class Sop(Footprint):
             cfg,
             name=cfg.name or f"sop{self.pins}",
             chip=self.compute_chip(cfg, (self.body_len, self.lead_span)),
-            features=self.with_default_window(cfg.features, ChipWindow()),
+            features=self.with_default_window(cfg.features),
             **self.compute_clip_board(
                 cfg,
                 ((self.pins // 2) * cfg.dip_pitch, self.board_pitches * cfg.dip_pitch),
