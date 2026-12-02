@@ -27,7 +27,9 @@ class Config:
     features: Sequence[Feature] = ()
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "features", tuple(self.features))
+        from .features import merge_features
+
+        object.__setattr__(self, "features", merge_features(self.features, ()))
 
     @property
     def band_y(self) -> float:

@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .config import Config
-from .features import Feature, Window
+from .features import Feature, Window, merge_features
 
 
 class Footprint(ABC):
@@ -16,8 +16,8 @@ class Footprint(ABC):
 
     @staticmethod
     def with_default_window(features: Sequence[Feature]) -> Sequence[Feature]:
-        """Prepend ``default`` unless the config already names a window."""
-        return features if any(isinstance(feature, Window) for feature in features) else [Window(), *features] 
+        """Add the default ``Window`` unless the features already provide one."""
+        return merge_features((Window(),), features) 
 
     @staticmethod
     def compute_clip_board(

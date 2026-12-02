@@ -13,13 +13,14 @@ belong to: ``ProfileFeature`` before the extrusion, ``BodyFeature`` after the
 chip window is cut out.
 """
 import dataclasses
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from build123d import *
 
 from .config import Config
-from .features import BodyFeature, ProfileFeature
+from .features import BodyFeature, Feature, ProfileFeature, Window, merge_features
 from .footprints import Footprint
 
 
@@ -83,10 +84,12 @@ class Clip:
     ``board`` affect the derived dimensions, and after, so explicit values
     such as ``chip`` or ``name`` always win.
 
-    ``Clip(Sop(8), features=[Feet()])`` adds features without naming the
-    stage: profile and body features are picked out by ``isinstance`` at
-    construction.  The resulting ``cfg`` is frozen; the geometry methods read
-    it directly.
+    ``features`` are additive and unique by class: a later feature replaces an
+    earlier one of the same class.  They are merged with ``cfg.features`` (the
+    footprint's defaults) before resolution, so a user ``Window`` replaces the
+    default one.  Profile and body features are picked out by ``isinstance``
+    at construction, and the body applies the window first.  The resulting
+    ``cfg`` is frozen; the geometry methods read it directly.
     """
 
     cfg: Config
@@ -97,18 +100,25 @@ class Clip:
         self,
         footprint: Footprint | None = None,
         cfg: Config | None = None,
+        features: Sequence[Feature] = (),
         **overrides: Any,
     ) -> None:
 
         cfg = cfg if cfg is not None else Config()
         if overrides:
             cfg = dataclasses.replace(cfg, **overrides)
+
+        # Features are additive and unique by class.  Merge them before
+        # resolving the footprint so a user feature replaces a default one.
+        cfg = dataclasses.replace(
+            cfg,
+            features=merge_features(cfg.features, features),
+        )
+
         if footprint is not None:
             cfg = footprint.resolve(cfg)
             if overrides:
-                rest = {key: value for key, value in overrides.items() if key != "features"}
-                if rest:
-                    cfg = dataclasses.replace(cfg, **rest)
+                cfg = dataclasses.replace(cfg, **overrides)
 
         profile: list[ProfileFeature] = []
         body: list[BodyFeature] = []
@@ -119,7 +129,10 @@ class Clip:
                 body.append(feature)
             else:
                 raise TypeError(f"{type(feature).__name__} is not a clip feature")
-        
+
+        # The window must be cut before contact features are added or removed.
+        body.sort(key=lambda feature: not isinstance(feature, Window))
+
         object.__setattr__(self, "cfg", cfg)
         object.__setattr__(self, "profile_features", tuple(profile))
         object.__setattr__(self, "body_features", tuple(body))

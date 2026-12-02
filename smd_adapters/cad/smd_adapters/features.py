@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -35,6 +36,15 @@ class BodyFeature(ABC):
 
 type Feature = ProfileFeature | BodyFeature
 
+def merge_features(
+    base: Sequence[Feature],
+    extra: Sequence[Feature],
+) -> tuple[Feature, ...]:
+    """Merge features by class; a later feature replaces an earlier one."""
+    merged: dict[type, Feature] = {}
+    for feature in (*base, *extra):
+        merged[type(feature)] = feature
+    return tuple(merged.values())
 
 def contacts(cfg: Config, width: float, amount: float) -> Part:
     """Two lead contacts on the bridge underside, mirrored across the chip.
@@ -76,7 +86,6 @@ class Window(BodyFeature):
         if self.inset:
             window = offset(window, -self.inset)
         return Part(body - extrude(Sketch(cfg.bridge * window), amount=-cfg.thickness))
-
 
 @dataclass(frozen=True, slots=True)
 class Feet(BodyFeature):
