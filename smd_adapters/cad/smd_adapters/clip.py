@@ -13,7 +13,6 @@ belong to: ``ProfileFeature`` before the extrusion, ``BodyFeature`` after the
 chip window is cut out.
 """
 
-import copy
 from dataclasses import dataclass
 from typing import Any
 
@@ -35,7 +34,8 @@ def pin_isolator(x_count: int, y_count: int, pitch: float = 2.54, chamfer = 0.4)
         the gap to the next pin is a diagonal back to the edge, offset
         ``chamfer`` inward.  The last pin has no diagonal.
         """
-        pos, dir, normal = Vector(pos), Vector(dir), Vector(-dir.Y, dir.X)  # inward, 90° CCW
+        pos, dir = Vector(pos), Vector(dir)
+        normal = Vector(-dir.Y, dir.X)  # inward, 90° CCW
         for i in range(count):
             points.append(pos + dir * (i * pitch + chamfer))
             points.append(pos + dir * ((i + 1) * pitch - chamfer))
@@ -63,7 +63,7 @@ def pin_header(x_count: int, y_count: int, pitch: float = 2.54):
         align=(Align.CENTER, Align.CENTER, Align.MAX))
     pin.color = Color("gold")
 
-    pins = ( loc * copy.copy(pin) for loc in GridLocations(pitch, pitch, x_count, y_count, (Align.MIN, Align.MIN)) )
+    pins = ( loc * pin for loc in GridLocations(pitch, pitch, x_count, y_count, (Align.MIN, Align.MIN)) )
     
     return Pos(0,0,-pin_heights[1]) * Compound(label = "pin_header", children=[isolator, *pins])
 
@@ -188,7 +188,7 @@ class Clip:
             -cfg.dip_pitch / 2, 
             -cfg.board_thickness / 2) * pin_header(x_count, 1, cfg.dip_pitch)
 
-        hdrs = ( loc * copy.copy(hdr) for loc in GridLocations(1, y_spacing, 1, 2) )
+        hdrs = ( loc * hdr for loc in GridLocations(1, y_spacing, 1, 2) )
         return Compound(label = "pcb", children=[pcb, *hdrs])
 
 
