@@ -49,21 +49,20 @@ mount_attachment_distance = mount_grid/2
 
 def create_motor():
 
-    body = extrude( Circle(motor_d/2) & Rectangle(motor_d, motor_w), motor_l )
+    body_shape = Sketch(Circle(motor_d/2) & Rectangle(motor_d, motor_w))
+    body = extrude( body_shape, motor_l )
 
     top_housing = extrude( Plane( body.faces().sort_by().last ) * Circle(motor_top_d/2), motor_top_h )
     top_housing.label="top_housing"
     top_housing.color = Color("gray")
     
-    bottom_housing = extrude( 
-        Plane( body.faces().sort_by().first ) * 
-        (Circle(motor_bottom_d/2) & Pos(0, -1) * Rectangle(motor_bottom_d, motor_bottom_d)), 
-        motor_bottom_h
-    )
+    bottom_housing_shape = Sketch(Circle(motor_bottom_d/2) & Pos(0, -1) * Rectangle(motor_bottom_d, motor_bottom_d))
+    bottom_housing = extrude( Plane( body.faces().sort_by().first ) * bottom_housing_shape, motor_bottom_h)
     bottom_housing.label="bottom_housing"
     bottom_housing.color = Color("black")
 
-    shaft = Pos(0,0,shaft_top_l) * Plane(top_housing.faces().sort_by().last) * Cylinder(shaft_d/2, shaft_l, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    shaft = Pos(0,0,shaft_top_l) * Plane(top_housing.faces().sort_by().last) * Cylinder(
+        shaft_d/2, shaft_l, align=(Align.CENTER, Align.CENTER, Align.MAX))
     shaft.label = "shaft"
     shaft.color = Color("gold")
 
@@ -86,10 +85,13 @@ def create_motor():
 
 def create_shaft_attachment():
 
-    part = (
-        extrude(Circle(attachment_d/2) - Pos(attachment_hole_offset, 0) * Circle(led_d/2), attachment_t) + 
-        extrude((Circle(shaft_d/2 + thickness) - Circle(shaft_d/2)), attachment_t + shaft_top_l - tolerance)
-    )
+    attachment_shape = Sketch(Circle(attachment_d/2) - Pos(attachment_hole_offset, 0) * Circle(led_d/2))
+    shaft_shape = Sketch(Circle(shaft_d/2 + thickness) - Circle(shaft_d/2))
+
+    part = Part((
+        extrude(attachment_shape, attachment_t),
+        extrude(shaft_shape, attachment_t + shaft_top_l - tolerance)
+    ))
     part.label = "part"
     part.color = Color("black")
 
@@ -101,7 +103,9 @@ def create_shaft_attachment():
 
 def create_led(color = "red"):
 
-    bottom = extrude(Circle(led_bottom_d/2) - Pos(led_bottom_d/2+led_d/2,0) * Rectangle(led_bottom_d, led_bottom_d), led_bottom_h)
+    led_shape = Sketch(Circle(led_bottom_d/2) - Pos(led_bottom_d/2+led_d/2,0) * Rectangle(led_bottom_d, led_bottom_d))
+
+    bottom = extrude(led_shape, led_bottom_h)
     middle = Plane((0, 0, bottom.faces().sort_by().last.center().Z)) * Cylinder(
         led_d/2, 
         led_h - led_bottom_h - led_d/2, 

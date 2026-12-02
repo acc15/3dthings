@@ -25,6 +25,10 @@ members = ["smd_adapters/cad"]
 # package in `smd_adapters/cad/smd_adapters`.
 extra-paths = ["smd_adapters/cad"]
 
+[tool.ty.src]
+exclude = ["lib/NopSCADlib/","lib/BOSL2/"]
+
+
 [tool.ruff]
 line-length = 100
 extend-exclude = ["lib"]
