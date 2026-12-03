@@ -46,24 +46,30 @@ def merge_features(
         merged[type(feature)] = feature
     return tuple(merged.values())
 
-def contacts(cfg: Config, width: float, amount: float) -> Part:
+def contacts(
+    cfg: Config,
+    width: float,
+    amount: float,
+    length: float | None = None,
+    plane_offset: float = 0.0,
+) -> Part:
     """Two lead contacts on the bridge underside, mirrored across the chip.
 
-    Both start at the chip window edge and extend outward by ``width``
-    into the exposed PCB strip, so they must fit inside that band.
-    ``amount`` grows along the cavity-facing bridge normal: a positive
-    value adds material downwards, a negative one cuts upwards.
+    ``width`` is the Y size, ``length`` the X size (defaults to the full
+    cavity width at the bridge, ``2*cfg.top_x``).  ``plane_offset`` moves the
+    bridge plane along its normal (negative = upwards).  ``amount`` grows
+    along the plane normal: positive adds material downwards, negative cuts
+    upwards.
     """
     if not 0 < width <= cfg.band_y:
         raise ValueError(f"{width:.2f} mm contacts do not fit in a {cfg.band_y:.2f} mm band")
 
-    # Full cavity width at the bridge underside (the profile's top edge).
-    strip_x = 2 * cfg.top_x
+    length = 2 * cfg.top_x if length is None else length
     center_y = cfg.chip[1] / 2 + width / 2
 
     return extrude(
-        cfg.bridge
-        * Sketch(Pos(0, sign * center_y) * Rectangle(strip_x, width) for sign in (1, -1)),
+        cfg.bridge.offset(plane_offset)
+        * Sketch(Pos(0, sign * center_y) * Rectangle(length, width) for sign in (1, -1)),
         amount=amount,
     )
 
@@ -102,16 +108,41 @@ class Feet(BodyFeature):
 class Seats(BodyFeature):
     """Pockets in the bridge underside for a silicone contact strip.
 
-    A ~1.0 mm thick silicone strip (0.6-0.7 mm wide, cut to ``strip_x``)
-    is pressed into each pocket: the press fit holds it without glue, it
-    protrudes ~0.4 mm and is compressed ~0.2 mm by the SMD leads.
+    A ~1.0 mm thick silicone strip is pressed into each pocket and continues
+    horizontally through both side walls, so it cannot fall out.  The strip
+    stays flat; its ends exit the walls and can be trimmed.  Cut it to
+    :meth:`strip_length`.
+
+    Only the strip thickness is needed: the through-channel is cut from the
+    strip top down by ``strip_thickness``, so it opens the pocket and both
+    side walls while leaving the bridge above intact.
     """
 
     width: float = 0.5
-    depth: float = 0.6
+    strip_thickness: float = 1.0
 
     def apply(self, cfg: Config, body: Part) -> Part:
-        return Part(body - contacts(cfg, self.width, -self.depth))
+        # One channel per seat (contacts mirrors across the chip): start at
+        # the strip top, cut down through the pocket and both side walls.
+        length = self.strip_length(cfg)
+        plane_offset = cfg.contact_height - self.strip_thickness
+        body = Part(
+            body
+            - contacts(
+                cfg,
+                self.width,
+                self.strip_thickness,
+                length=length,
+                plane_offset=plane_offset,
+            )
+        )
+        return body
+
+    def strip_length(self, cfg: Config) -> float:
+        """Silicone strip length, from one outer wall extreme to the other."""
+        # The outer corner is mitred, so the perpendicular wall thickness
+        # projects to thickness / cos(angle) horizontally at the widest point.
+        return 2 * (cfg.wide_x + cfg.thickness / math.cos(math.radians(cfg.angle)))
 
 
 @dataclass(frozen=True, slots=True)
