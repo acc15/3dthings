@@ -50,7 +50,7 @@ def contacts(
     cfg: Config,
     width: float,
     amount: float,
-    length: float | None = None,
+    length: float,
     plane_offset: float = 0.0,
 ) -> Part:
     """Two lead contacts on the bridge underside, mirrored across the chip.
@@ -64,7 +64,6 @@ def contacts(
     if not 0 < width <= cfg.band_y:
         raise ValueError(f"{width:.2f} mm contacts do not fit in a {cfg.band_y:.2f} mm band")
 
-    length = 2 * cfg.top_x if length is None else length
     center_y = cfg.chip[1] / 2 + width / 2
 
     return extrude(
@@ -101,7 +100,7 @@ class Feet(BodyFeature):
 
     def apply(self, cfg: Config, body: Part) -> Part:
         width = min(self.foot_width_max, cfg.band_y)
-        return Part(body + contacts(cfg, width, cfg.contact_height))
+        return Part(body + contacts(cfg, width, cfg.contact_height, 2 * cfg.top_x))
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,17 +125,7 @@ class Seats(BodyFeature):
         # the strip top, cut down through the pocket and both side walls.
         length = self.strip_length(cfg)
         plane_offset = cfg.contact_height - self.strip_thickness
-        body = Part(
-            body
-            - contacts(
-                cfg,
-                self.width,
-                self.strip_thickness,
-                length=length,
-                plane_offset=plane_offset,
-            )
-        )
-        return body
+        return Part(body - contacts(cfg, self.width, self.strip_thickness, length, plane_offset))
 
     def strip_length(self, cfg: Config) -> float:
         """Silicone strip length, from one outer wall extreme to the other."""
