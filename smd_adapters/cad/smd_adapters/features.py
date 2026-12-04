@@ -117,22 +117,17 @@ class Seats(BodyFeature):
     side walls while leaving the bridge above intact.
     """
 
-    width: float = 0.5
-    strip_thickness: float = 1.0
+    thickness: float = 1.0
+    width: float | None = None
+    offset: float | None = None
 
     def apply(self, cfg: Config, body: Part) -> Part:
         # One channel per seat (contacts mirrors across the chip): start at
         # the strip top, cut down through the pocket and both side walls.
-        length = self.strip_length(cfg)
-        plane_offset = cfg.contact_height - self.strip_thickness
-        return Part(body - contacts(cfg, self.width, self.strip_thickness, length, plane_offset))
-
-    def strip_length(self, cfg: Config) -> float:
-        """Silicone strip length, from one outer wall extreme to the other."""
-        # The outer corner is mitred, so the perpendicular wall thickness
-        # projects to thickness / cos(angle) horizontally at the widest point.
-        return 2 * (cfg.wide_x + cfg.thickness / math.cos(math.radians(cfg.angle)))
-
+        length = 2 * (cfg.wide_x + cfg.thickness / math.cos(math.radians(cfg.angle)))
+        width = self.width if self.width is not None else cfg.band_y
+        offset = self.offset if self.offset is not None else cfg.contact_height
+        return Part(body - contacts(cfg, width, -self.thickness, length, offset))
 
 @dataclass(frozen=True, slots=True)
 class Grip(ProfileFeature):
