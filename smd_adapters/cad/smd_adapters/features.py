@@ -51,7 +51,7 @@ def contacts(
     width: float,
     amount: float,
     length: float,
-    plane_offset: float = 0.0,
+    depth: float = 0.0,
 ) -> Part:
     """Two lead contacts on the bridge underside, mirrored across the chip.
 
@@ -67,7 +67,7 @@ def contacts(
     center_y = cfg.chip[1] / 2 + width / 2
 
     return extrude(
-        cfg.bridge.offset(plane_offset)
+        cfg.bridge.offset(-depth)
         * Sketch(Pos(0, sign * center_y) * Rectangle(length, width) for sign in (1, -1)),
         amount=amount,
     )
@@ -118,7 +118,7 @@ class Seats(BodyFeature):
 
     thickness: float = 1.0
     width: float | None = None
-    offset: float | None = None
+    depth: float | None = None
     length: float | None = None
 
     def apply(self, cfg: Config, body: Part) -> Part:
@@ -126,8 +126,8 @@ class Seats(BodyFeature):
         # the strip top, cut down through the pocket and both side walls.
         length = self.length if self.length is not None else cfg.top_x * 2
         width = self.width if self.width is not None else cfg.band_y
-        offset = self.offset if self.offset is not None else cfg.contact_height
-        return Part(body - contacts(cfg, width, -self.thickness, length, offset))
+        depth = self.depth if self.depth is not None else self.thickness - cfg.contact_height
+        return Part(body - contacts(cfg, width, self.thickness, length, depth))
 
 @dataclass(frozen=True, slots=True)
 class Grip(ProfileFeature):
