@@ -54,9 +54,9 @@ def lattice_slots(count: int, pitch: float, angle: float = 60.0) -> list[Pos]:
     return slots
 
 
-def lattice_rings(rings: int, pitch: float, angle: float = 60.0) -> list[Pos]:
+def lattice_rings(rings: int) -> int:
     """Centers of a full lattice patch of `rings` rings (center is ring 0)."""
-    return lattice_slots(3 * rings * (rings + 1) + 1, pitch, angle)
+    return 3 * rings * (rings + 1) + 1
 
 
 def battery_organizer(
@@ -94,6 +94,34 @@ def battery_organizer(
     return Part(floor + wall)
 
 
+def battery_organizer_web(
+    d: float,
+    locations: Iterable[Location],
+    *,
+    collar_h: float | None = None,
+    floor_t: float = 0.6,
+    wall_t: float = 0.8,
+    web: float = 0.8,
+    seat_w: float | None = None,
+) -> Part:
+
+    r = d / 2
+    h = collar_h if collar_h is not None else min(max(0.45 * d, 5.0), 10.0)
+    sw = min(seat_w if seat_w is not None else web, 0.9 * r)
+
+    locs = list(locations)
+
+    cells = Sketch(Sketch() + [loc * Circle(r + web) for loc in locs])
+    inner = offset(cells, -web)
+    outer_face = make_face(cells.faces()[0].outer_wire())
+    outer_band = offset(outer_face, wall_t - web) - offset(outer_face, -web)
+
+    floor_shape = cells + outer_band
+    floor = extrude(Sketch(floor_shape - [loc * Circle(r - sw) for loc in locs]), floor_t)
+    internal = extrude(Sketch(cells - inner), h)
+    outer = extrude(Sketch(outer_band), h)
+    return Part(floor + internal + outer)
+
 def battery_organizer_sharp(
     d: float,
     locations: Iterable[Location],
@@ -121,28 +149,35 @@ def battery_organizer_sharp(
 
     a_base = Sketch(Sketch() + [loc * Circle(r) for loc in locs])
 
-    a_out = Sketch(Sketch() + offset(a_base, wall_t))
-    a_floor = Sketch(a_out - [loc * Circle(r - sw) for loc in locs])
-    a_wall = Sketch(a_out - offset(a_out, -wall_t))
+    a_outline = Sketch(Sketch() + offset(a_base, wall_t))
+    a_floor = Sketch(a_outline - [loc * Circle(r - sw) for loc in locs])
+    
+    internal_faces = (a_outline - a_base).faces()[1:]
+
+    # ll = offset(Sketch(internal_faces), wall_t)
 
     # f_wall = Sketch(fillet(a_wall.vertices(), 0.25))
 
-    show(a_base, a_out, offset(a_out, -wall_t), a_wall)
+    inner_face = make_face((a_outline - offset(a_outline, -wall_t)).faces()[0].inner_wires())
+    
+
+    show(inner_face, internal_faces[0], offset(offset(internal_faces[0], wall_t), -wall_t, kind=Kind.INTERSECTION))
 
     floor = extrude(a_floor, floor_t)
-    wall = extrude(a_wall, h)
+    wall = extrude(Sketch(a_outline - a_base), h)
 
     return Part(floor + wall)
 
 
 if __name__ == "__main__":
-    d = BATTERIES["AA"] + 0.2
+    d = BATTERIES["18650"] + 0.2
     # locs = HexLocations(
     #     radius=d / 2,
-    #     x_count=2,
+    #     x_count=3,
     #     y_count=3,
     #     major_radius=False,
     #     align=(Align.MIN, Align.MIN),
     # )
-    locs = lattice_slots(7, d)
-    show(battery_organizer(d, locs, wall_t = 1.11, seat_w=2))
+    locs = lattice_slots(lattice_rings(3), d)
+    # locs = GridLocations(d, d, 3, 3)
+    show(battery_organizer_web(d, locs, wall_t = 1.2))
