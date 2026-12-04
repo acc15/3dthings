@@ -45,7 +45,7 @@ class Footprint(ABC):
 
 @dataclass(frozen=True, slots=True)
 class Sot23(Footprint):
-    def resolve(self, cfg: Config):
+    def resolve(self, cfg: Config) -> Config:
         return dataclasses.replace(
             cfg,
             name=cfg.name or "sot23",
@@ -86,7 +86,7 @@ class Sop(Footprint):
             body_len if body_len is not None else float(round(per_side * self.pitch)),
         )
 
-    def resolve(self, cfg: Config):
+    def resolve(self, cfg: Config) -> Config:
         return dataclasses.replace(
             cfg,
             name=cfg.name or f"sop{self.pins}",

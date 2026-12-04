@@ -102,7 +102,6 @@ class Feet(BodyFeature):
         width = min(self.foot_width_max, cfg.band_y)
         return Part(body + contacts(cfg, width, cfg.contact_height, 2 * cfg.top_x))
 
-
 @dataclass(frozen=True, slots=True)
 class Seats(BodyFeature):
     """Pockets in the bridge underside for a silicone contact strip.
@@ -120,11 +119,12 @@ class Seats(BodyFeature):
     thickness: float = 1.0
     width: float | None = None
     offset: float | None = None
+    length: float | None = None
 
     def apply(self, cfg: Config, body: Part) -> Part:
         # One channel per seat (contacts mirrors across the chip): start at
         # the strip top, cut down through the pocket and both side walls.
-        length = 2 * (cfg.wide_x + cfg.thickness / math.cos(math.radians(cfg.angle)))
+        length = self.length if self.length is not None else cfg.top_x * 2
         width = self.width if self.width is not None else cfg.band_y
         offset = self.offset if self.offset is not None else cfg.contact_height
         return Part(body - contacts(cfg, width, -self.thickness, length, offset))
