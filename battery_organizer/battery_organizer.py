@@ -87,6 +87,8 @@ def battery_organizer(
     outer = Sketch(Sketch() + [loc * Circle(r + wall_t) for loc in locs])
     inner = offset(outer, -wall_t)
 
+    show(outer, inner)
+
     floor_profile = outer - [loc * Circle(r - sw) for loc in locs]
     floor = extrude(Sketch(floor_profile), floor_t)
     wall = extrude(Sketch(outer - inner), h)
@@ -101,26 +103,56 @@ def battery_organizer_web(
     collar_h: float | None = None,
     floor_t: float = 0.6,
     wall_t: float = 0.8,
-    web: float = 0.8,
+    web: float | None = None,
     seat_w: float | None = None,
 ) -> Part:
+    """Organizer with solid internal pads, rounded by `web`, no internal holes.
 
+    Args:
+        d: working cell diameter: measured max + clearance.
+        locations: cell centers.
+        collar_h: wall height; default clamp(0.45*d, 5, 10).
+        floor_t: floor thickness.
+        wall_t: outer wall thickness.
+        web: pad rounding radius; default min(0.2, 0.2*gap).
+        seat_w: radial width of the floor ring; default wall_t.
+    """
     r = d / 2
     h = collar_h if collar_h is not None else min(max(0.45 * d, 5.0), 10.0)
-    sw = min(seat_w if seat_w is not None else web, 0.9 * r)
+    sw = min(seat_w if seat_w is not None else wall_t, 0.9 * r)
 
     locs = list(locations)
 
-    cells = Sketch(Sketch() + [loc * Circle(r + web) for loc in locs])
-    inner = offset(cells, -web)
-    outer_face = make_face(cells.faces()[0].outer_wire())
-    outer_band = offset(outer_face, wall_t - web) - offset(outer_face, -web)
+    a_base = Sketch(Sketch() + [loc * Circle(r) for loc in locs])
+    a_outline = Sketch(Sketch() + offset(a_base, wall_t))
 
-    floor_shape = cells + outer_band
-    floor = extrude(Sketch(floor_shape - [loc * Circle(r - sw) for loc in locs]), floor_t)
-    internal = extrude(Sketch(cells - inner), h)
-    outer = extrude(Sketch(outer_band), h)
-    return Part(floor + internal + outer)
+    outer_face = make_face(a_outline.faces()[0].outer_wire())
+    outer_wall = outer_face - offset(outer_face, -wall_t)
+    pads = (a_outline - a_base) - outer_wall
+
+    gap_r = d / math.sqrt(3) - r
+    w = min(web if web is not None else min(0.2, 0.2 * gap_r), 0.8 * gap_r)
+
+    pad_faces = []
+    for face in pads.faces():
+        pad = make_face(face.outer_wire())
+        if w > 0:
+            opened = None
+            try:
+                opened = offset(offset(pad, -w), w)
+            except ValueError, RuntimeError, AssertionError:
+                opened = None
+            if opened is not None and opened.is_valid and opened.area > 1e-9:
+                pad = opened
+        pad_faces.append(pad)
+
+    floor = extrude(Sketch(outer_face - [loc * Circle(r - sw) for loc in locs]), floor_t)
+    part = floor + extrude(Sketch(outer_wall), h)
+    for pad in pad_faces:
+        part += extrude(Sketch(pad), h)
+
+    return Part(part.solids())
+
 
 def battery_organizer_sharp(
     d: float,
@@ -130,6 +162,7 @@ def battery_organizer_sharp(
     floor_t: float = 0.6,
     wall_t: float = 0.8,
     seat_w: float | None = None,
+    inner_r: float | None = None,
 ) -> Part:
     """Round-cell organizer: thin floor and a wall around the cell cluster.
 
@@ -144,33 +177,28 @@ def battery_organizer_sharp(
     r = d / 2
     h = collar_h if collar_h is not None else min(max(0.45 * d, 5.0), 10.0)
     sw = min(seat_w if seat_w is not None else wall_t, 0.9 * r)
+    gap_r = d / math.sqrt(3) - r
+    w = min(inner_r if inner_r is not None else min(0.2, 0.2 * gap_r), 0.8 * gap_r)
 
     locs = list(locations)
 
-    a_base = Sketch(Sketch() + [loc * Circle(r) for loc in locs])
+    cells = Sketch(Sketch() + [loc * Circle(r) for loc in locs])
+    outline = Sketch(Sketch() + offset(cells, wall_t))
 
-    a_outline = Sketch(Sketch() + offset(a_base, wall_t))
-    a_floor = Sketch(a_outline - [loc * Circle(r - sw) for loc in locs])
-    
-    internal_faces = (a_outline - a_base).faces()[1:]
+    wall_face = (outline - offset(outline, -wall_t)).faces()[0]
 
-    # ll = offset(Sketch(internal_faces), wall_t)
+    internal_faces = fillet(Sketch(
+        make_face(f.outer_wire()) for f in (outline - cells).faces()[1:]
+    ).vertices(), w)
 
-    # f_wall = Sketch(fillet(a_wall.vertices(), 0.25))
-
-    inner_face = make_face((a_outline - offset(a_outline, -wall_t)).faces()[0].inner_wires())
-    
-
-    show(inner_face, internal_faces[0], offset(offset(internal_faces[0], wall_t), -wall_t, kind=Kind.INTERSECTION))
-
-    floor = extrude(a_floor, floor_t)
-    wall = extrude(Sketch(a_outline - a_base), h)
+    floor = extrude(Sketch(outline - [loc * Circle(r - sw) for loc in locs]), floor_t)
+    wall = extrude(Sketch(wall_face + internal_faces), h)
 
     return Part(floor + wall)
 
 
 if __name__ == "__main__":
-    d = BATTERIES["18650"] + 0.2
+    d = BATTERIES["AAA"] + 0.2
     # locs = HexLocations(
     #     radius=d / 2,
     #     x_count=3,
@@ -178,6 +206,6 @@ if __name__ == "__main__":
     #     major_radius=False,
     #     align=(Align.MIN, Align.MIN),
     # )
-    locs = lattice_slots(lattice_rings(3), d)
+    locs = lattice_slots(lattice_rings(2), d)
     # locs = GridLocations(d, d, 3, 3)
-    show(battery_organizer_web(d, locs, wall_t = 1.2))
+    show(battery_organizer_sharp(d, locs, wall_t=0.8, inner_r=0.1))
