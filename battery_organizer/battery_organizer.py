@@ -1,10 +1,11 @@
 """Battery organizer — hex tray, algebra-mode build123d."""
+from pathlib import Path
 
 from collections.abc import Iterable
 
 from build123d import *
 from fillet_islands import fillet_islands
-from layouts import lattice_slots
+from layouts import lattice_count, lattice_slots  # noqa: F401 # used by preview layouts
 from morph_close import connect_by_closing
 from ocp_vscode import *
 
@@ -100,6 +101,15 @@ if __name__ == "__main__":
     #     major_radius=False,
     #     align=(Align.MIN, Align.MIN),
     # )
-    # locs = lattice_slots(37, d)
-    locs = GridLocations(d, d, 5, 5)
-    show(battery_organizer(d, locs, wall_t=1.2))
+    # locs = lattice_slots(lattice_count(5), d)
+    locs = GridLocations(d, d, 6, 5)
+
+    print("cell count =", len(locs))
+
+    organizer = battery_organizer(d, locs)
+
+    show(organizer)
+
+    build = Path("build")
+    build.mkdir(parents=True, exist_ok=True)
+    export_step(organizer, build / f"organizer_{len(locs)}.step")

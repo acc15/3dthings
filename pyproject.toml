@@ -27,7 +27,7 @@ members = [
 #   1. delete the [tool.uv.sources] table below
 #   2. run: uv lock && uv sync --all-packages
 [tool.uv.sources]
-build123d = { git = "https://github.com/acc15/build123d", branch = "fix/2d-fillet-try-next-candidate" }
+build123d = { git = "https://github.com/acc15/build123d", branch = "fix/1625" }
 
 [tool.ty.environment]
 # `smd_adapters/` is also the project directory name, so from the workspace
