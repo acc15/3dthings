@@ -1,7 +1,6 @@
 """Battery organizer — hex tray, algebra-mode build123d."""
-from pathlib import Path
-
 from collections.abc import Iterable
+from pathlib import Path
 
 from build123d import *
 from fillet_islands import fillet_islands
