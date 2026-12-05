@@ -22,6 +22,13 @@ members = [
     "battery_organizer",
 ]
 
+# Temporary: use the fork carrying the 2D fillet fix (build123d #1625).
+# To return to the released build123d once the fix ships upstream:
+#   1. delete the [tool.uv.sources] table below
+#   2. run: uv lock && uv sync --all-packages
+[tool.uv.sources]
+build123d = { git = "https://github.com/acc15/build123d", branch = "fix/2d-fillet-try-next-candidate" }
+
 [tool.ty.environment]
 # `smd_adapters/` is also the project directory name, so from the workspace
 # root Python resolves it as an empty namespace package instead of the real

@@ -70,7 +70,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "build123d", specifier = ">=0.13.0" }]
+requires-dist = [{ name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F2d-fillet-try-next-candidate" }]
 
 [[package]]
 name = "bd-materials"
@@ -87,8 +87,8 @@ wheels = [
 
 [[package]]
 name = "build123d"
-version = "0.14.0"
-source = { registry = "https://pypi.org/simple" }
+version = "0.14.1.dev1+gb04edad8c"
+source = { git = "https://github.com/acc15/build123d?branch=fix%2F2d-fillet-try-next-candidate#b04edad8c1a63df8b77a66702a90ec7c47f54214" }
 dependencies = [
     { name = "anytree" },
     { name = "bd-materials" },
@@ -108,10 +108,6 @@ dependencies = [
     { name = "trianglesolver" },
     { name = "typing-extensions" },
     { name = "webcolors" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/f4/a7/535fc195d42ccee97c90f37826cfe487b405125e31d4ba0f1a5ad9d0f966/build123d-0.14.0.tar.gz", hash = "sha256:6bece327297389b99d176c55116fb0a1f637692fbb7a31b9674cd13a72e35332", size = 26093781, upload-time = "2026-12-04T22:14:46.055Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b6/54/7fe391c5e36fb89b672cbda86694595d29d95d7e0e9d11b10d2f599f5a3a/build123d-0.14.0-py3-none-any.whl", hash = "sha256:d1707697e439dc0479e435caf44c1898dbaa435c896f063e13c4aad09e87edd6", size = 554524, upload-time = "2026-12-04T22:14:43.861Z" },
 ]
 
 [[package]]
@@ -989,7 +985,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "build123d", specifier = ">=0.13" }]
+requires-dist = [{ name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F2d-fillet-try-next-candidate" }]
 
 [[package]]
 name = "stack-data"
