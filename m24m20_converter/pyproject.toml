@@ -1,0 +1,10 @@
+[project]
+name = "m24m20-converter"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "build123d>=0.14.1.dev1",
+    # 0.4.0 declares build123d < 0.14; the workspace override in the root
+    # pyproject.toml keeps the 0.14 fork and bd_warehouse.thread works with it.
+    "bd-warehouse==0.4.0",
+]

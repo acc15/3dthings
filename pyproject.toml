@@ -15,11 +15,17 @@ dev = [
 
 [tool.uv]
 package = false
+# bd-warehouse currently declares build123d < 0.14, but its thread module is
+# compatible with the 0.14 fork used here.  Override the transitive constraint
+# so `uv` keeps the workspace build123d (see [tool.uv.sources]) instead of
+# downgrading it to 0.13.  Re-check this when either package is updated.
+override-dependencies = ["build123d"]
 
 [tool.uv.workspace]
 members = [
     "smd_adapters/cad",
     "battery_organizer",
+    "m24m20_converter",
 ]
 
 # Temporary: use the fork carrying the 2D fillet fix (build123d #1625).
