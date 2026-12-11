@@ -26,6 +26,7 @@ members = [
     "smd_adapters/cad",
     "battery_organizer",
     "m24m20_converter",
+    "dust_cleaner",
 ]
 
 # Temporary: use the fork carrying the 2D fillet fix (build123d #1625).
