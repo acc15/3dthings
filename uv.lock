@@ -10,7 +10,7 @@ members = [
     "m24m20-converter",
     "smd-adapters",
 ]
-overrides = [{ name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F1625" }]
+overrides = [{ name = "build123d", git = "https://github.com/build123d/build123d?branch=main" }]
 
 [[package]]
 name = "3dthings"
@@ -73,7 +73,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F1625" }]
+requires-dist = [{ name = "build123d", git = "https://github.com/build123d/build123d?branch=main" }]
 
 [[package]]
 name = "bd-materials"
@@ -104,16 +104,16 @@ wheels = [
 
 [[package]]
 name = "build123d"
-version = "0.14.1.dev11+gf161bc70f"
-source = { git = "https://github.com/acc15/build123d?branch=fix%2F1625#f161bc70fb20c228c318cbb82eba53605c72b7c2" }
+version = "0.14.1.dev94+gfce780c8c"
+source = { git = "https://github.com/build123d/build123d?branch=main#fce780c8c02d4a55754805d61336dc5242b8220c" }
 dependencies = [
     { name = "anytree" },
     { name = "bd-materials" },
-    { name = "cadquery-ocp-novtk" },
     { name = "ezdxf" },
     { name = "fonttools" },
     { name = "ipython" },
     { name = "lib3mf", marker = "platform_machine != 'aarch64' or sys_platform != 'linux'" },
+    { name = "nanocct" },
     { name = "numpy" },
     { name = "ocp-gordon" },
     { name = "ocpsvg" },
@@ -134,29 +134,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/de/12/a6bf1b67246d4f4b6350a357be9516b48edbd6d566387b1ae86f0a563a20/cachetools-7.3.6.tar.gz", hash = "sha256:19ffdb620f3bca019c2d504537644053200307889a2da225ce7bc1ab769ab309", size = 54163, upload-time = "2026-12-01T12:37:02.951Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/36/4b/7d68cdacd9a19501d2adf5d3a1f67e8cc841b807492a85dc56fd3a75d104/cachetools-7.3.6-py3-none-any.whl", hash = "sha256:93d62f8014df81de88139ebf3dff42534e0d448f69369d1817d9f4eca11f0162", size = 20718, upload-time = "2026-12-01T12:37:01.367Z" },
-]
-
-[[package]]
-name = "cadquery-ocp-novtk"
-version = "8.0.1.1.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "cadquery-ocp-proxy" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b6/a4/d3b5fe51788cf0911414123ca7b81d4768c4444ee1f6abf106161f697937/cadquery_ocp_novtk-8.0.1.1.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:b863fde071e8683611727c2eef5c8c45f3c7f385b1c47629d56219c46023ccdb", size = 63154852, upload-time = "2026-10-05T16:19:43.024Z" },
-    { url = "https://files.pythonhosted.org/packages/09/37/701da54a48270d3bd7e67ed67891a4fc9376e7c7f29453440518c5d3c377/cadquery_ocp_novtk-8.0.1.1.0-cp314-cp314-macosx_11_0_x86_64.whl", hash = "sha256:bd40bbaf50162f374aa1f57c8208d3f78c434363ebf6b7299bb1777f2a37c2e2", size = 67941610, upload-time = "2026-10-05T16:19:46.371Z" },
-    { url = "https://files.pythonhosted.org/packages/9d/f9/9f370cd123b2c8caf7fb6d4c1c8d70433e9f8523be864319db4b2c535111/cadquery_ocp_novtk-8.0.1.1.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:92c20dd705d57decb65fb5906af246066f240177b09915644b80f59c3ab74455", size = 61689336, upload-time = "2026-10-05T16:19:49.757Z" },
-    { url = "https://files.pythonhosted.org/packages/f5/a2/44043f9f2ff482a40aa43726c745d4215c6e1fec0e6ca3868169ea5c9b1c/cadquery_ocp_novtk-8.0.1.1.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:7d6a6451950905bf19e9f369009f89ccf17287203a09cdaa028f010a8a23ca59", size = 66828425, upload-time = "2026-10-05T16:19:53.341Z" },
-    { url = "https://files.pythonhosted.org/packages/4f/78/4c1e7bd67f31b8c3bf1313fd9223b105874828ad8100539cabac525157ca/cadquery_ocp_novtk-8.0.1.1.0-cp314-cp314-win_amd64.whl", hash = "sha256:246d595018e84642beaa77296bbaf0aa36257843895344f1387b6b956bb274f9", size = 47978790, upload-time = "2026-10-05T16:19:56.451Z" },
-]
-
-[[package]]
-name = "cadquery-ocp-proxy"
-version = "8.0.1.1.0"
-source = { registry = "https://pypi.org/simple" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/5e/29c3d8c4b290dee82387468a33ac06c663518a167963cdb9ff48e6bbd8f9/cadquery_ocp_proxy-8.0.1.1.0-py3-none-any.whl", hash = "sha256:98c71bb60cfb651afe179b134ab88580fd75384fce0cc6d633f727002cd18abd", size = 3250, upload-time = "2026-10-05T16:23:45.717Z" },
 ]
 
 [[package]]
@@ -333,7 +310,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "bd-warehouse", specifier = "==0.4.0" },
-    { name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F1625" },
+    { name = "build123d", git = "https://github.com/build123d/build123d?branch=main" },
 ]
 
 [[package]]
@@ -558,7 +535,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "bd-warehouse", specifier = "==0.4.0" },
-    { name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F1625" },
+    { name = "build123d", git = "https://github.com/build123d/build123d?branch=main" },
 ]
 
 [[package]]
@@ -592,6 +569,22 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d0/6f/43edf3be2748d0e40974a5ee046a8bb4c9961a4bdd3e7d5c6dcbf32d1af6/mypy_extensions-1.2.0.tar.gz", hash = "sha256:c6e275a07f1c2fc096b62940452d0eaa3f3af7de45d704787866240a7c6d5a51", size = 6566, upload-time = "2026-11-03T16:26:33.692Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b5/99/7b1adac7e97ce7bbda34792dc6e9b2f5cc5cffd1875883f78a818b2a2687/mypy_extensions-1.2.0-py3-none-any.whl", hash = "sha256:993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768", size = 5114, upload-time = "2026-11-03T16:26:32.731Z" },
+]
+
+[[package]]
+name = "nanocct"
+version = "8.0.2.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/de/5e1c2e13f02cbfae587944239a44fde2457765119b1ef643981f95e5c6a9/nanocct-8.0.2.2-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:4653041c34a18733d7016d7d6daac1889605b9056a64263b9af0e4f5b1b29fac", size = 49682992, upload-time = "2026-12-14T13:11:11.199Z" },
+    { url = "https://files.pythonhosted.org/packages/49/4c/66231c0d98c35c9b000e022d22fc10aec638e9038e61737a6abd03e9f589/nanocct-8.0.2.2-cp312-abi3-macosx_11_0_x86_64.whl", hash = "sha256:696157e48109d4ca28b8d944a4d1d2ec16a76d5e6a2a4ab3bce8ea55a08fee8c", size = 54247940, upload-time = "2026-12-14T13:11:27.996Z" },
+    { url = "https://files.pythonhosted.org/packages/76/da/3e89e24d25685f909908a09eee83f2091e0f2ccea46f210e71d3df1a1431/nanocct-8.0.2.2-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:347bc6ac9ea74b4bc6cd85959027033cd3018ba5d90799abaf7bf33cd9b9c97e", size = 50067350, upload-time = "2026-12-14T13:11:44.779Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/c2/2e792677dd5ba9dc26b1f25c2215f17785311e4b9c7a0fabeb29fab7f4d7/nanocct-8.0.2.2-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:05d7f2b6128a12ba73fbdabec3f190ba0d5c028b1adc9d7a2b7649962c0d7b6b", size = 55303557, upload-time = "2026-12-14T13:12:02.426Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/d3/eae71f9502fa4a1704395417c4fbd134ae5b488949d7fec32e2f6120faa8/nanocct-8.0.2.2-cp312-abi3-pyemscripten_2026_0_wasm32.whl", hash = "sha256:e95fe9e8512285a76e9c836ff4b088593a233ee903dc22c614128c6c34e16c05", size = 29767515, upload-time = "2026-12-14T13:12:13.78Z" },
+    { url = "https://files.pythonhosted.org/packages/02/f0/864e7d6dd2ae371c1c5fc6e3019caf705b9a4557f7466371e342f3bce251/nanocct-8.0.2.2-cp312-abi3-win_amd64.whl", hash = "sha256:19d3967ee25ff77529068bc7cf5c89c6d0c0c46537548a5ce7aacdc06053bbf6", size = 54699542, upload-time = "2026-12-14T13:12:31.099Z" },
 ]
 
 [[package]]
@@ -634,16 +627,16 @@ wheels = [
 
 [[package]]
 name = "ocp-gordon"
-version = "0.3.1"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cadquery-ocp-proxy" },
+    { name = "nanocct" },
     { name = "numpy" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/b2/66ed6601660648ad5bf84a571460cd57e9db4b28c6833c55e229211a418d/ocp_gordon-0.3.1.tar.gz", hash = "sha256:e55e695fd421e4dc10fe91636e7f2fa376ad81572faaf74e7bbed4b78c7918b7", size = 114168, upload-time = "2026-09-09T03:42:12.379Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/6e/3e37ca4aa1f9c57998cb8fdda78c9202990638ab5b498a240e3f71a38bf1/ocp_gordon-0.4.0.tar.gz", hash = "sha256:be205daa5559370189604ba3394302adde24be297477cf168677a1188d773601", size = 114182, upload-time = "2026-12-09T03:32:11.072Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3e/dc/ffc8307cd048f4f1e28d95cff6fe694af74f2bae771af6da272701d9646a/ocp_gordon-0.3.1-py3-none-any.whl", hash = "sha256:5df14c38032dcca582ba788e53f8d2e8b39a646a5ea786a0309e8494b3061a81", size = 52347, upload-time = "2026-09-09T03:42:11.083Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/74/43308315ee5c573e20000b5c1e13206d1e09592124b90af56613c45f7273/ocp_gordon-0.4.0-py3-none-any.whl", hash = "sha256:7cbe4bde4d542b0b1c464055a4ec04487146a6a0c39d34ae864eb8ae042c1e92", size = 52458, upload-time = "2026-12-09T03:32:09.794Z" },
 ]
 
 [[package]]
@@ -697,15 +690,15 @@ wheels = [
 
 [[package]]
 name = "ocpsvg"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cadquery-ocp-proxy" },
+    { name = "nanocct" },
     { name = "svgelements" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/77/93/6731a317aca67604914e69f4d92d544c5637c89d8fd54e5dde9ddbc93561/ocpsvg-0.7.0.tar.gz", hash = "sha256:e8a03495e873943398df61e1cd02bd0d6f0f206665a2c9f86430b75bd2ecc152", size = 54507, upload-time = "2026-09-12T09:15:23.124Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/9d/f6deff5f65acb3129f62980d469920d4ee6b1504c5306d26505d56bfdc31/ocpsvg-0.8.0.tar.gz", hash = "sha256:8224482ab0a598f65953e7eab64e1761b81af0d5f66dbdc716c15a6283c32584", size = 55112, upload-time = "2026-12-10T09:53:01.988Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f1/a5/4143c35ee979c5decc985ba4621f50fae1ec6977adf8ab0429c2a74be668/ocpsvg-0.7.0-py3-none-any.whl", hash = "sha256:a476bb48b6b2e2d9f1f3a6356fde579373d681618b39a6ad9c99a808a0113997", size = 20946, upload-time = "2026-09-12T09:15:21.842Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/02/a94d0cd04960968214b8cb29cd332b3c6c5c2355074a372e9d36b8df9670/ocpsvg-0.8.0-py3-none-any.whl", hash = "sha256:7e39f424176f8cf7201e01719c51c82c24613eafc58df1a872523c6877db1dad", size = 20981, upload-time = "2026-12-10T09:53:00.91Z" },
 ]
 
 [[package]]
@@ -787,11 +780,11 @@ wheels = [
 
 [[package]]
 name = "platformdirs"
-version = "4.14.10"
+version = "4.15.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d5/be/01f40680d6981259c43e296bcd52145da40fdeca1899878df8c744165430/platformdirs-4.14.10.tar.gz", hash = "sha256:4c3da89ceb5c706064290a7c1e38bda618f8efeeecb10b738312a35ed6d9e2f0", size = 88600, upload-time = "2026-12-09T02:06:06.528Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/2d/ee27732f2e2f29a14cbeaebfb5ffd4cd35e1d4336116dfc868c66b8868e6/platformdirs-4.15.1.tar.gz", hash = "sha256:37a065fca59e22cfaa8774a1782e1583323c7675f6c2561f69a015d6669f6251", size = 90190, upload-time = "2026-12-15T00:35:16.39Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/d1/e53f93d1c9aa896c5ac3519fe96f159a04b7f2c141ffe44c5791014ea0ac/platformdirs-4.14.10-py3-none-any.whl", hash = "sha256:07e98f10d92bf06a67da3ed7c0ddaf972b44d2325294e42e63bf7ac56eb98207", size = 94491, upload-time = "2026-12-09T02:06:04.913Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/ce/807b8c140698bef8dcd0d878ac05772db37971ba7c31f735aaba62632987/platformdirs-4.15.1-py3-none-any.whl", hash = "sha256:0240841bd188c9faa801d410c660650f3996f9e88c630ac94a3e7d9649f0b630", size = 95574, upload-time = "2026-12-15T00:35:14.959Z" },
 ]
 
 [[package]]
@@ -1032,7 +1025,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "build123d", git = "https://github.com/acc15/build123d?branch=fix%2F1625" }]
+requires-dist = [{ name = "build123d", git = "https://github.com/build123d/build123d?branch=main" }]
 
 [[package]]
 name = "stack-data"
@@ -1208,11 +1201,11 @@ wheels = [
 
 [[package]]
 name = "urllib3"
-version = "2.8.0"
+version = "2.8.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz", hash = "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95", size = 538743, upload-time = "2026-12-15T06:58:42.355Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl", hash = "sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435", size = 137362, upload-time = "2026-12-15T06:58:41.065Z" },
 ]
 
 [[package]]

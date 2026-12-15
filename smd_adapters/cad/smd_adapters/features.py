@@ -96,10 +96,10 @@ class Window(BodyFeature):
 class Feet(BodyFeature):
     """Rigid pads on the bridge underside, pressing the leads onto the PCB."""
 
-    foot_width_max: float = 1.5
+    foot_width_max: float | None = None
 
     def apply(self, cfg: Config, body: Part) -> Part:
-        width = min(self.foot_width_max, cfg.band_y)
+        width = min(self.foot_width_max, cfg.band_y) if self.foot_width_max is not None else cfg.band_y
         return Part(body + contacts(cfg, width, cfg.contact_height, 2 * cfg.top_x))
 
 @dataclass(frozen=True, slots=True)
