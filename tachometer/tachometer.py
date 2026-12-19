@@ -47,7 +47,7 @@ mount_height = mount_spacing + thickness + led_d + thickness
 mount_hole_dim = (0.64, 0.64, 5.5)
 mount_attachment_distance = mount_grid/2
 
-def create_motor():
+def motor():
 
     body_shape = Sketch(Circle(motor_d/2) & Rectangle(motor_d, motor_w))
     body = extrude( body_shape, motor_l )
@@ -83,7 +83,7 @@ def create_motor():
 
     return compound
 
-def create_shaft_attachment():
+def shaft_attachment():
 
     attachment_shape = Sketch(Circle(attachment_d/2) - Pos(attachment_hole_offset, 0) * Circle(led_d/2))
     shaft_shape = Sketch(Circle(shaft_d/2 + thickness) - Circle(shaft_d/2))
@@ -101,7 +101,7 @@ def create_shaft_attachment():
     
     return compound
 
-def create_led(color = "red"):
+def led(color = "red"):
 
     led_shape = Sketch(Circle(led_bottom_d/2) - Pos(led_bottom_d/2+led_d/2,0) * Rectangle(led_bottom_d, led_bottom_d))
 
@@ -132,15 +132,15 @@ def create_led(color = "red"):
     return compound
 
 
-def create_motor_assembly():
-    motor = create_motor()
-    shaft_attachment = create_shaft_attachment()
+def motor_assembly():
+    m = motor()
+    a = shaft_attachment()
 
-    motor.joints["attachment"].connect_to(shaft_attachment.joints["attachment"])
-    compound = Compound(label="motor_assembly", children=[motor, shaft_attachment])
+    m.joints["attachment"].attach(a.joints["attachment"])
+    compound = Compound(label="motor_assembly", children=[m, a])
 
-    attachment_center = shaft_attachment.faces().group_by()[-2][0].center()
-    mount_location = motor.joints["mount"].location
+    attachment_center = a.faces().group_by()[-2][0].center()
+    mount_location = m.joints["mount"].location
 
     RigidJoint("left_mount", compound, mount_location * Pos(attachment_center.Z - mount_location.position.Z,0,0))
     RigidJoint("right_mount", compound, compound.joints["left_mount"].location * Rot(0,0,180))
@@ -148,7 +148,7 @@ def create_motor_assembly():
     return compound
 
 
-def create_led_mount(length: float = mount_length):
+def led_mount(length: float = mount_length):
     box_align = (Align.MIN, Align.CENTER, Align.MIN)
     foot_align = (Align.CENTER, Align.CENTER, Align.MIN)
     
@@ -202,41 +202,45 @@ def create_led_mount(length: float = mount_length):
     )
 
     led_face = box.faces().sort_by(Axis.X).filter_by(lambda f: len(f.edges()) == 2)[-1]
-    RigidJoint("led", compound, Plane(led_face).rotated((-90,0,180)).location)
+    RigidJoint("led", compound, Plane(led_face).rotated((180,0,0)).location)
 
     return compound
 
-def create_mount_led_assembly(mount: Part, led: Part):
-    mount.joints["led"].connect_to(led.joints["mount"])
+def mount_led_assembly(mount: Part, led: Part):
+    mount.joints["led"].attach(led.joints["mount"])
     compound = Compound(label = "led_mount", children=[mount, led])
     RigidJoint("motor", compound, mount.joints["motor"].location)
     return compound
 
-def create_assembly():
-    motor = create_motor_assembly()
+def assembly():
+    motor = motor_assembly()
 
-    left_mount = create_mount_led_assembly(
-        create_led_mount(mount_motor_length),
-        create_led("black")
+    left_mount = mount_led_assembly(
+        led_mount(mount_motor_length),
+        led("black")
     )
-    left_mount.joints["motor"].connect_to(motor.joints["left_mount"])
+    left_mount.joints["motor"].attach(motor.joints["left_mount"])
 
-    right_mount = create_mount_led_assembly(
-        create_led_mount(mount_length),
-        create_led("silver")
+    right_mount = mount_led_assembly(
+        led_mount(mount_length),
+        led("silver")
     )
-    motor.joints["right_mount"].connect_to(right_mount.joints["motor"])
+    motor.joints["right_mount"].attach(right_mount.joints["motor"])
 
     return Compound(label = "assembly", children=[motor, left_mount, right_mount])
 
 
 def export_printables():
-    export_step(create_led_mount(mount_motor_length).rotate(Axis.X, 180), "motor_mount.step")
-    export_step(create_led_mount(mount_length).rotate(Axis.X, 180), "led_mount.step")
-    export_step(create_shaft_attachment(), "shaft_attachment.step")
+    export_step(led_mount(mount_motor_length).rotate(Axis.X, 180), "motor_mount.step")
+    export_step(led_mount(mount_length).rotate(Axis.X, 180), "led_mount.step")
+    export_step(shaft_attachment(), "shaft_attachment.step")
 
 
-show_object(create_assembly(), axes=True, reset_camera=Camera.KEEP, render_joints=True)
-# show_object(create_led_mount(mount_motor_length), axes=True, reset_camera=Camera.KEEP, render_joints=True) 
+show_object(assembly(), axes=True, reset_camera=Camera.KEEP, render_joints=True)
+# show_object(led_mount(mount_motor_length), axes=True, reset_camera=Camera.KEEP, render_joints=True) 
+# show_object(mount_led_assembly(
+#     led_mount(mount_motor_length),
+#     led("black")
+# ), axes=True, reset_camera=Camera.KEEP, render_joints=True) 
 
 #export_printables()
