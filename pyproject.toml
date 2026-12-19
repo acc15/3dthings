@@ -3,6 +3,13 @@ name = "3dthings"
 version = "0.0.0"
 description = "3D models: OpenSCAD and build123d"
 requires-python = ">=3.14,<3.15"
+dependencies = [
+    "build123d>=0.15.0",
+    # 0.4.0 declares build123d < 0.14; the override in [tool.uv] keeps the
+    # current build123d and bd_warehouse.thread works with it. Re-check this
+    # when either package is updated.
+    "bd-warehouse==0.4.0",
+]
 
 [dependency-groups]
 dev = [
@@ -15,29 +22,12 @@ dev = [
 
 [tool.uv]
 package = false
-# bd-warehouse currently declares build123d < 0.14, but its thread module is
-# compatible with the 0.14 fork used here.  Override the transitive constraint
-# so `uv` keeps the workspace build123d (see [tool.uv.sources]) instead of
-# downgrading it to 0.13.  Re-check this when either package is updated.
+# Ignore bd-warehouse's stale build123d upper bound so uv keeps the version
+# declared in [project].dependencies.
 override-dependencies = ["build123d"]
 
-[tool.uv.workspace]
-members = [
-    "smd_adapters/cad",
-    "battery_organizer",
-    "m24m20_converter",
-    "dust_cleaner",
-]
-
-# Temporary: use the fork carrying the 2D fillet fix (build123d #1625).
-# To return to the released build123d once the fix ships upstream:
-#   1. delete the [tool.uv.sources] table below
-#   2. run: uv lock && uv sync --all-packages
-[tool.uv.sources]
-build123d = { git = "https://github.com/build123d/build123d", branch = "main" }
-
 [tool.ty.environment]
-# `smd_adapters/` is also the project directory name, so from the workspace
+# `smd_adapters/` is also the project directory name, so from the project
 # root Python resolves it as an empty namespace package instead of the real
 # package in `smd_adapters/cad/smd_adapters`.
 extra-paths = ["smd_adapters/cad"]

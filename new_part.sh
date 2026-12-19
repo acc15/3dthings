@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# new_part.sh - create a build123d project inside the 3dthings uv workspace.
+# new_part.sh - create a build123d model directory inside the 3dthings project.
 #
 # Usage:
 #   ./new_part.sh <project-name>
@@ -19,27 +19,10 @@ if [[ ! $name =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]]; then
   exit 2
 fi
 
-command -v uv >/dev/null 2>&1 || {
-  echo "error: uv not found in PATH" >&2
-  exit 1
-}
-
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$root"
 
-if [[ -e $name/pyproject.toml ]]; then
-  echo "error: '$name' is already initialized (pyproject.toml exists)" >&2
-  exit 1
-fi
-
-# --bare: only pyproject.toml. uv itself registers the directory as a
-# workspace member and inherits requires-python from the workspace root.
-uv init --bare "$name"
-
-(
-  cd "$name"
-  uv add build123d
-)
+mkdir -p "$name"
 
 script="$name/${name//-/_}.py"
 if [[ -e $script ]]; then
