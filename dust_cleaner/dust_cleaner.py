@@ -98,7 +98,7 @@ def part(inner: bool = True) -> Part:
         bore = Pos(0, 0, THREAD_Z - 1) * Cylinder(
             THREAD_D / 2 - T, THREAD_H + 2, align=(Align.CENTER, Align.CENTER, Align.MIN)
         )
-        return Part(body + core + thread - bore)
+        return Part([body + core + thread - bore])
 
     # Threaded socket: d=20 collar, hole at the thread root, then the
     # bd_warehouse thread material fused into the hole wall.
@@ -108,11 +108,11 @@ def part(inner: bool = True) -> Part:
     hole = Pos(0, 0, THREAD_Z) * Cylinder(
         thread.root_radius, THREAD_H, align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    return Part(body + collar - hole + thread)
+    return Part([body + collar - hole + thread])
 
 
 if __name__ == "__main__":
-    inner = True
+    inner = False
     name = f"part_{'inner' if inner else 'outer'}"
     p = part(inner)
 

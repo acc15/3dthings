@@ -13,3 +13,6 @@
 [submodule "lib/bendlib"]
 	path = lib/bendlib
 	url = git@github.com:acc15/bendlib.git
+[submodule "lib/bd_warehouse"]
+	path = lib/bd_warehouse
+	url = git@github.com:acc15/bd_warehouse.git

@@ -32,9 +32,9 @@ backend uses real truncated 60/55 degree thread forms instead.
 from pathlib import Path
 
 from bd_warehouse.thread import BSPPThread, IsoThread
+from blib.swept_thread import ThreadSpec, thread_cutter
 from build123d import *
 from ocp_vscode import show
-from swept_thread import ThreadSpec, thread_cutter
 
 # "bd_warehouse" = standard truncated ISO/BSPP profiles (default);
 # "scad" = exact sharp-V port of the original SCAD.
@@ -154,34 +154,6 @@ def body_blank(big_radius: float, small_radius: float) -> Part:
     ).faces()[0]
     return revolve(profile, Axis.Z)
 
-
-def _end_cone(
-    inner_start: float,
-    inner_end: float,
-    z_start: float,
-    z_end: float,
-    outer_radius: float,
-) -> Part:
-    """Revolved conical cutter for a thread lead-in or shoulder relief.
-
-    At ``z_start`` the cutter's inner radius is ``inner_start``; at ``z_end``
-    it is ``inner_end``.  Subtracting it removes everything outside the cone,
-    so the thread crest is tapered off over the interval.
-    """
-
-    profile = (
-        Plane.XZ
-        * Polygon(
-            (inner_start, z_start),
-            (inner_end, z_end),
-            (outer_radius, z_end),
-            (outer_radius, z_start),
-            align=None,
-        )
-    ).faces()[0]
-    return revolve(profile, Axis.Z)
-
-
 def converter_scad(
     big: ThreadSpec = BIG_THREAD,
     small: ThreadSpec = SMALL_THREAD,
@@ -198,7 +170,7 @@ def converter_scad(
         - thread_cutter(big)
         - Pos(0, 0, big.length + NUT_HEIGHT) * thread_cutter(small)
     )
-    return Part(body - stepped_bore(total_height))
+    return Part([body - stepped_bore(total_height)])
 
 
 def converter_bd_warehouse() -> Part:
@@ -210,13 +182,11 @@ def converter_bd_warehouse() -> Part:
     big_thread = IsoThread(
         BIG_ISO_DIAMETER,
         BIG_ISO_PITCH,
-        BIG_THREAD_LENGTH,
-        end_finishes=("square", "square"),
+        BIG_THREAD_LENGTH
     )
-    small_thread = BSPPThread(
+    small_thread = Rot((180,0,0)) * BSPPThread(
         SMALL_BSPP_SIZE,
-        SMALL_THREAD_LENGTH,
-        end_finishes=("square", "square"),
+        SMALL_THREAD_LENGTH
     )
     total_height = BIG_THREAD_LENGTH + NUT_HEIGHT + SMALL_THREAD_LENGTH
 
@@ -228,52 +198,10 @@ def converter_bd_warehouse() -> Part:
         blank
         + big_thread
         + Pos(0, 0, BIG_THREAD_LENGTH) * hex_collar()
-        + Pos(0, 0, BIG_THREAD_LENGTH + NUT_HEIGHT) * small_thread
+        + Pos(0, 0, total_height) * small_thread
     )
-
-    big_root = big_thread.min_radius
-    small_root = small_thread.root_radius
-    big_crest = big_thread.apex_radius
-    small_crest = small_thread.apex_radius
-    outer_big = big_crest + 0.5
-    outer_small = small_crest + 0.5
-    small_z = BIG_THREAD_LENGTH + NUT_HEIGHT
-    small_top = small_z + SMALL_THREAD_LENGTH
-
-    return Part(
-        body
-        - stepped_bore(total_height)
-        # Free water-heater end and the big-thread relief at the hex.
-        - _end_cone(
-            big_root + END_ROOT_CLEARANCE,
-            big_crest - END_CREST_UNDERCUT,
-            0,
-            LEAD_IN_LENGTH,
-            outer_big,
-        )
-        - _end_cone(
-            big_crest - END_CREST_UNDERCUT,
-            big_root + END_ROOT_CLEARANCE,
-            BIG_THREAD_LENGTH - SHOULDER_RELIEF_LENGTH,
-            BIG_THREAD_LENGTH,
-            outer_big,
-        )
-        # Small-thread relief at the hex and the free shower-head lead-in.
-        - _end_cone(
-            small_root + END_ROOT_CLEARANCE,
-            small_crest - END_CREST_UNDERCUT,
-            small_z,
-            small_z + SHOULDER_RELIEF_LENGTH,
-            outer_small,
-        )
-        - _end_cone(
-            small_crest - END_CREST_UNDERCUT,
-            small_root + END_ROOT_CLEARANCE,
-            small_top - LEAD_IN_LENGTH,
-            small_top,
-            outer_small,
-        )
-    )
+    # Free water-heater end and the big-thread relief at the hex.
+    return Part([body - stepped_bore(total_height)])
 
 
 def converter(backend: str = THREAD_BACKEND) -> Part:

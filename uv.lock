@@ -3,7 +3,6 @@ revision = 5
 requires-python = "==3.14.*"
 
 [manifest]
-overrides = [{ name = "build123d" }]
 build-constraints = [{ name = "uv-build", specifier = ">=0.14.0,<0.15.0" }]
 
 [[package]]
@@ -27,7 +26,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bd-warehouse", specifier = "==0.4.0" },
+    { name = "bd-warehouse", editable = "lib/bd_warehouse" },
     { name = "blib", editable = "lib/blib" },
     { name = "build123d", specifier = ">=0.15.0" },
 ]
@@ -83,17 +82,33 @@ wheels = [
 
 [[package]]
 name = "bd-warehouse"
-version = "0.4.0"
-source = { registry = "https://pypi.org/simple" }
+source = { editable = "lib/bd_warehouse" }
 dependencies = [
     { name = "bd-materials" },
     { name = "build123d" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/02/7b/1a860283b544e39763d9b6357b39785ed1db9055756b3a6cec0bb67f084a/bd_warehouse-0.4.0.tar.gz", hash = "sha256:3c98f83b0b5c67fade67411b9775ae98a7fcffc714e231e825886f0c86778191", size = 22358664, upload-time = "2026-10-07T17:50:09.441Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7d/4b/2eadc5c20456b0ddff63c1b14444a7f2852ceb7956b578b521162a4e8149/bd_warehouse-0.4.0-py3-none-any.whl", hash = "sha256:2bb830513dc53a5095904d645a92466e629a50bd5493783544bdf3a7d5efc339", size = 179019, upload-time = "2026-10-07T17:50:07.634Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "bd-materials", specifier = ">=0.2.0,<0.3.0" },
+    { name = "bd-warehouse", extras = ["development"], marker = "extra == 'all'" },
+    { name = "bd-warehouse", extras = ["docs"], marker = "extra == 'all'" },
+    { name = "black", marker = "extra == 'development'" },
+    { name = "build123d", specifier = ">=0.14.0,<1.0.0" },
+    { name = "mypy", marker = "extra == 'development'" },
+    { name = "pytest", marker = "extra == 'development'" },
+    { name = "pytest-cov", marker = "extra == 'development'" },
+    { name = "sphinx", marker = "extra == 'docs'", specifier = "==8.1.3" },
+    { name = "sphinx-autodoc-typehints", marker = "extra == 'docs'" },
+    { name = "sphinx-copybutton", marker = "extra == 'docs'" },
+    { name = "sphinx-design", marker = "extra == 'docs'" },
+    { name = "sphinx-hoverxref", marker = "extra == 'docs'" },
+    { name = "sphinx-rtd-theme", marker = "extra == 'docs'" },
+    { name = "typing-extensions", specifier = ">=4.4.0,<5" },
+    { name = "wheel", marker = "extra == 'development'" },
 ]
+provides-extras = ["docs", "development", "all"]
 
 [[package]]
 name = "blib"

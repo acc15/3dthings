@@ -5,10 +5,9 @@ description = "3D models: OpenSCAD and build123d"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "build123d>=0.15.0",
-    # 0.4.0 declares build123d < 0.14; the override in [tool.uv] keeps the
-    # current build123d and bd_warehouse.thread works with it. Re-check this
-    # when either package is updated.
-    "bd-warehouse==0.4.0",
+    # Unreleased main has build123d 0.15 / nanocct support; 0.4.0 still pins
+    # build123d < 0.14 and imports OCP. Return to a release once one exists.
+    "bd-warehouse",
     "blib",
 ]
 
@@ -23,15 +22,13 @@ dev = [
 
 [tool.uv]
 package = false
-# Ignore bd-warehouse's stale build123d upper bound so uv keeps the version
-# declared in [project].dependencies.
-override-dependencies = ["build123d"]
 # Single place to maintain build backend versions used by local libraries.
 # Library pyprojects only declare `requires = ["uv_build"]`.
 build-constraint-dependencies = ["uv_build>=0.14.0,<0.15.0"]
 
 [tool.uv.sources]
 blib = { path = "lib/blib", editable = true }
+bd_warehouse = { path = "lib/bd_warehouse", editable = true}
 
 [tool.ty.environment]
 # `smd_adapters/` is also the project directory name, so from the project
