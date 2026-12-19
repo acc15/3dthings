@@ -46,4 +46,4 @@ def lattice_slots(count: int, pitch: float, angle: float = 60.0) -> list[Pos]:
 
 def lattice_count(rings: int) -> int:
     """Slots in a full lattice patch of `rings` rings (center is ring 0)."""
-    return 3 * rings * (rings + 1) + 1
+    return 1 + 3 * rings * (rings - 1)

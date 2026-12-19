@@ -12,14 +12,11 @@ structuring element is at least
     r = g / 2 + g ** 2 / (8 * R)
 
 so ``gap / 2`` underestimates the radius, especially for small components.
-
-The module is self-contained (build123d only) and can be moved into a larger
-library as is.
 """
 
-from typing import cast
-
 from build123d import Sketch, offset
+
+from blib.fuse import fuse_sketch
 
 
 def morphological_closing(shape: Sketch, radius: float) -> Sketch:
@@ -31,18 +28,15 @@ def morphological_closing(shape: Sketch, radius: float) -> Sketch:
     """
     if radius <= 0:
         return shape
-    dilated = cast(Sketch, offset(shape, radius))
-    dilated = cast(Sketch, Sketch() + list(dilated.faces()))
-    return cast(Sketch, offset(dilated, -radius))
+    dilated = fuse_sketch(offset(shape, radius))
+    return fuse_sketch(offset(dilated, -radius))
 
 
 def component_gaps(shape: Sketch) -> list[float]:
     """All pairwise boundary distances between the components of ``shape``."""
     faces = list(shape.faces())
     return [
-        faces[i].distance_to(faces[j])
-        for i in range(len(faces))
-        for j in range(i + 1, len(faces))
+        faces[i].distance_to(faces[j]) for i in range(len(faces)) for j in range(i + 1, len(faces))
     ]
 
 
@@ -57,9 +51,7 @@ def bottleneck_gap(shape: Sketch) -> float:
         return 0.0
 
     edges = sorted(
-        (faces[i].distance_to(faces[j]), i, j)
-        for i in range(count)
-        for j in range(i + 1, count)
+        (faces[i].distance_to(faces[j]), i, j) for i in range(count) for j in range(i + 1, count)
     )
     parent = list(range(count))
 
@@ -83,9 +75,7 @@ def bottleneck_gap(shape: Sketch) -> float:
     return bottleneck
 
 
-def disk_closing_radius(
-    gap: float, component_radius: float, margin: float = 1.05
-) -> float:
+def disk_closing_radius(gap: float, component_radius: float, margin: float = 1.05) -> float:
     """Closing radius that leaves a real neck between two round boundaries.
 
     Args:

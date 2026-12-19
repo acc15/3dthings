@@ -1,11 +1,14 @@
 """Battery organizer — hex tray, algebra-mode build123d."""
+
 from collections.abc import Iterable
+from operator import attrgetter
 from pathlib import Path
 
+from blib.fillet_islands import fillet_islands
+from blib.fuse import fuse_sketch
+from blib.layouts import lattice_count, lattice_slots  # noqa: F401 # used by preview layouts
+from blib.morph_close import connect_by_closing
 from build123d import *
-from fillet_islands import fillet_islands
-from layouts import lattice_count, lattice_slots  # noqa: F401 # used by preview layouts
-from morph_close import connect_by_closing
 from ocp_vscode import *
 
 # Nominal diameters. The model expects the working diameter:
@@ -54,8 +57,8 @@ def battery_organizer(
 
     locs = list(locations)
 
-    cells = Sketch(Sketch() + [loc * Circle(r) for loc in locs])
-    grown = Sketch(Sketch() + offset(cells, wall_t))
+    cells = [loc * Circle(r) for loc in locs]
+    grown = fuse_sketch(offset(cells, wall_t))
     was_connected = len(grown.faces()) <= 1
     outline = connect_by_closing(
         grown,
@@ -64,31 +67,28 @@ def battery_organizer(
         max_gap=close_gap,
     )
 
-
-    material_faces = list((outline - cells).faces())
+    material_faces = (outline - cells).faces()
 
     # The largest face is the outer ring (plus any bridges); the rest are the
     # gap islands, which are the only faces that can and should be filleted.
-    outer_index = max(range(len(material_faces)), key=lambda i: material_faces[i].area)
-    islands = fillet_islands(
-        (face for i, face in enumerate(material_faces) if i != outer_index),
-        inner_r,
-    )
+    outer_face, *rest = sorted(material_faces, key=attrgetter("area"), reverse=True)
+    islands = fillet_islands(rest, inner_r)
 
     if was_connected:
         # Tangent cluster: keep the offset-rounded outer wall and only add the
         # filleted internal gaps, exactly like the original construction.
-        wall_region = (outline - offset(outline, -wall_t)).faces()
-        wall_faces = [wall_region[0]] + islands
+        outer_wall = max((outline - offset(outline, -wall_t)).faces(), key=attrgetter("area"))
     else:
         # Closing expanded the footprint, so its outer side is already smooth;
         # the wall is the full material band with the cell seats as holes.
-        wall_faces = [material_faces[outer_index]] + islands
+        outer_wall = outer_face
 
-    floor = extrude(Sketch(outline - [loc * Circle(r - sw) for loc in locs]), floor_t)
-    wall = extrude(Sketch(wall_faces), h)
+    wall_sketch = Sketch([outer_wall, *islands])
 
-    return Part(floor + wall)
+    floor = extrude(outline - [loc * Circle(r - sw) for loc in locs], floor_t)
+    wall = extrude(wall_sketch, h)
+
+    return Part([Part.fuse(floor, wall)])
 
 
 if __name__ == "__main__":
@@ -100,8 +100,8 @@ if __name__ == "__main__":
     #     major_radius=False,
     #     align=(Align.MIN, Align.MIN),
     # )
-    # locs = lattice_slots(lattice_count(5), d)
-    locs = GridLocations(d, d, 6, 5)
+    # locs = lattice_slots(lattice_count(4), d)
+    locs = GridLocations(d, d, 5, 5)
 
     print("cell count =", len(locs))
 

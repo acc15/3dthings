@@ -9,6 +9,7 @@ dependencies = [
     # current build123d and bd_warehouse.thread works with it. Re-check this
     # when either package is updated.
     "bd-warehouse==0.4.0",
+    "blib",
 ]
 
 [dependency-groups]
@@ -25,6 +26,12 @@ package = false
 # Ignore bd-warehouse's stale build123d upper bound so uv keeps the version
 # declared in [project].dependencies.
 override-dependencies = ["build123d"]
+# Single place to maintain build backend versions used by local libraries.
+# Library pyprojects only declare `requires = ["uv_build"]`.
+build-constraint-dependencies = ["uv_build>=0.14.0,<0.15.0"]
+
+[tool.uv.sources]
+blib = { path = "lib/blib", editable = true }
 
 [tool.ty.environment]
 # `smd_adapters/` is also the project directory name, so from the project
@@ -33,9 +40,18 @@ override-dependencies = ["build123d"]
 extra-paths = ["smd_adapters/cad"]
 
 [tool.ty.src]
-exclude = ["lib/NopSCADlib/","lib/BOSL2/"]
-
+exclude = [
+    "lib/BOSL2",
+    "lib/NopSCADlib",
+    "lib/bendlib",
+    "lib/threads-scad",
+]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["lib"]
+extend-exclude = [
+    "lib/BOSL2",
+    "lib/NopSCADlib",
+    "lib/bendlib",
+    "lib/threads-scad",
+]

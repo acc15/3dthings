@@ -4,6 +4,7 @@ requires-python = "==3.14.*"
 
 [manifest]
 overrides = [{ name = "build123d" }]
+build-constraints = [{ name = "uv-build", specifier = ">=0.14.0,<0.15.0" }]
 
 [[package]]
 name = "3dthings"
@@ -11,6 +12,7 @@ version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "bd-warehouse" },
+    { name = "blib" },
     { name = "build123d" },
 ]
 
@@ -26,6 +28,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bd-warehouse", specifier = "==0.4.0" },
+    { name = "blib", editable = "lib/blib" },
     { name = "build123d", specifier = ">=0.15.0" },
 ]
 
@@ -91,6 +94,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/02/7b/1a860283b544e3976
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7d/4b/2eadc5c20456b0ddff63c1b14444a7f2852ceb7956b578b521162a4e8149/bd_warehouse-0.4.0-py3-none-any.whl", hash = "sha256:2bb830513dc53a5095904d645a92466e629a50bd5493783544bdf3a7d5efc339", size = 179019, upload-time = "2026-10-07T17:50:07.634Z" },
 ]
+
+[[package]]
+name = "blib"
+version = "0.1.0"
+source = { editable = "lib/blib" }
 
 [[package]]
 name = "build123d"
