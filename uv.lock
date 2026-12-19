@@ -99,6 +99,12 @@ wheels = [
 name = "blib"
 version = "0.1.0"
 source = { editable = "lib/blib" }
+dependencies = [
+    { name = "build123d" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "build123d", specifier = ">=0.15.0" }]
 
 [[package]]
 name = "build123d"
