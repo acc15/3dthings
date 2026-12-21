@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "build123d", specifier = ">=0.15.0" }]
+requires-dist = [{ name = "build123d" }]
 
 [[package]]
 name = "build123d"

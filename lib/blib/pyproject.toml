@@ -3,7 +3,7 @@ name = "blib"
 version = "0.1.0"
 description = "Shared build123d helpers for 3dthings models"
 dependencies = [
-    "build123d>=0.15.0",
+    "build123d",
 ]
 
 [build-system]
